@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tony × Jessi — 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Fonts & Base Styling */
+        :root {
+            --bg-dark: #1a0408;
+            --bg-burgundy: #3b0a15;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --cream: #fdfbf7;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, var(--bg-burgundy) 0%, var(--bg-dark) 100%);
+            color: var(--cream);
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-script { font-family: 'Great Vibes', cursive; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+
+        /* Canvases for Snow & Fireworks */
+        #snowCanvas, #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #snowCanvas { z-index: 1; }
+        #fireworksCanvas { z-index: 2; }
+
+        /* Main Stage Container */
+        .stage {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.2s ease-in-out, transform 1.2s ease-in-out;
+            transform: scale(0.95);
+        }
+
+        .stage.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* Gold Shimmer Text */
+        .gold-text {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0px 0px 25px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Letter by letter animation for 2027 */
+        .year-digit {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px) scale(0.8);
+            animation: revealDigit 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        .year-digit:nth-child(1) { animation-delay: 0.3s; }
+        .year-digit:nth-child(2) { animation-delay: 0.6s; }
+        .year-digit:nth-child(3) { animation-delay: 0.9s; }
+        .year-digit:nth-child(4) { animation-delay: 1.2s; }
+
+        @keyframes revealDigit {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Glassmorphism Password Card */
+        .glass-card {
+            background: rgba(45, 8, 16, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(212, 175, 55, 0.08);
+        }
+
+        .gold-input {
+            background: rgba(20, 3, 7, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: var(--gold-light);
+            transition: all 0.3s ease;
+        }
+        .gold-input:focus {
+            outline: none;
+            border-color: var(--gold-light);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #bf953f, #aa771c);
+            color: #1a0408;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.35);
+            transition: all 0.3s ease;
+        }
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.55);
+            filter: brightness(1.1);
+        }
+        .gold-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Shake animation for wrong password */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        /* Glowing Heart in Reveal Stage */
+        .pulse-heart {
+            animation: heartBeat 1.5s infinite;
+            filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.8));
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.18); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+        }
+
+        /* 3D Envelope Styling */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            perspective: 1000px;
+            transition: transform 0.6s ease;
+            animation: floatEnvelope 4s ease-in-out infinite;
+        }
+        .envelope-wrapper:hover {
+            transform: translateY(-8px);
+        }
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #5c1020;
+            border-radius: 6px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(212, 175, 55, 0.4);
+            overflow: hidden;
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #75152a;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid #631223;
+            border-right: 150px solid #631223;
+            border-bottom: 105px solid #4d0d1a;
+            border-top: 95px solid transparent;
+            border-radius: 0 0 6px 6px;
+            z-index: 3;
+        }
+        /* Wax Seal Heart */
+        .wax-seal {
+            position: absolute;
+            top: 92px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle at 30% 30%, #f3e5ab, #d4af37, #8a6614);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 0 6px rgba(255,255,255,0.6);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .envelope-wrapper.open {
+            animation: none;
+        }
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Letter Paper Modal / Emergence */
+        .letter-paper {
+            background: linear-gradient(to bottom right, #fdfbf7, #f4ebd9);
+            color: #2c1016;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(212, 175, 55, 0.15);
+            max-width: 92vw;
+            width: 520px;
+            max-height: 82vh;
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateY(40px) scale(0.9);
+            pointer-events: none;
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+        }
+        .letter-paper.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Cursor blink for typewriter */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 0.8s infinite;
+            color: #8b1c31;
+            margin-right: 2px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Ambient stars/glow */
+        .ambient-glow {
+            position: fixed;
+            width: 65vw;
+            height: 65vw;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, rgba(139, 28, 49, 0.08) 40%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulseGlow 8s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+        }
+
+        /* Stars Canvas */
+        #starsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Floating Envelope & Light Sweep */
+        @keyframes floatEnvelope {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(243, 229, 171, 0.18), transparent);
+            transform: skewX(-25deg);
+            animation: lightSweep 5s infinite;
+            pointer-events: none;
+            z-index: 6;
+        }
+        @keyframes lightSweep {
+            0% { left: -100%; }
+            30%, 100% { left: 160%; }
+        }
+
+        /* Music Toggle Button */
+        .music-btn {
+            position: fixed;
+            top: 1.25rem;
+            left: 1.25rem;
+            z-index: 50;
+            background: rgba(45, 8, 16, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #f3e5ab;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .music-btn:hover {
+            transform: scale(1.08);
+            border-color: #f3e5ab;
+        }
+        .music-btn.playing {
+            animation: pulseMusic 2s infinite;
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.6);
+        }
+        @keyframes pulseMusic {
+            0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 55, 0.4); }
+            50% { box-shadow: 0 0 24px rgba(212, 175, 55, 0.85); }
+        }
+
+        /* Shimmer effect for titles */
+        .shimmer-text {
+            background: linear-gradient(90deg, #d4af37 0%, #fff6d1 50%, #d4af37 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        /* Interactive Touch/Mouse Trail */
+        .trail-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            transform: translate(-50%, -50%);
+            animation: trailFade 0.9s ease-out forwards;
+            user-select: none;
+        }
+        @keyframes trailFade {
+            0% {
+                opacity: 0.95;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, calc(-50% - 28px)) scale(0.3) rotate(40deg);
+            }
+        }
+
+        /* New Year Countdown Box */
+        .countdown-box {
+            background: rgba(45, 8, 16, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4), inset 0 0 12px rgba(212, 175, 55, 0.08);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, ::before, ::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Music Toggle Button -->
+    <button id="musicToggle" class="music-btn" aria-label="تشغيل/إيقاف الموسيقى" title="تشغيل الموسيقى">
+        <svg id="musicIconOff" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+        <svg id="musicIconOn" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+    </button>
+
+    <!-- Hidden YouTube Player Container -->
+    <div id="yt-player" style="position:fixed; width:1px; height:1px; opacity:0; pointer-events:none; bottom:0; right:0; z-index:-1;"></div>
+
+    <!-- Ambient Glow & Canvases -->
+    <div class="ambient-glow"></div>
+    <canvas id="starsCanvas"></canvas>
+    <canvas id="snowCanvas"></canvas>
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- STAGE 01 & 02: The Winter Entrance & Secret Password -->
+    <div id="stage-entrance" class="stage active">
+        <div class="text-center mb-6 sm:mb-8">
+            <p class="font-montserrat text-xs sm:text-sm tracking-[0.35em] uppercase shimmer-text opacity-90 mb-2" dir="ltr">
+                A NEW CHAPTER BEGINS...
+            </p>
+            <h1 class="font-cinzel text-6xl sm:text-8xl font-bold gold-text tracking-wider flex justify-center gap-1 sm:gap-2" dir="ltr">
+                <span class="year-digit">2</span>
+                <span class="year-digit">0</span>
+                <span class="year-digit">2</span>
+                <span class="year-digit">7</span>
+            </h1>
+            <p class="font-script text-3xl sm:text-4xl text-[#f3e5ab] mt-1 opacity-90" dir="ltr">
+                Tony &times; Jessi
+            </p>
+
+            <!-- New Year 2027 Countdown -->
+            <div id="countdown-container" class="countdown-box inline-flex items-center justify-center gap-3 sm:gap-5 px-5 py-2.5 rounded-full mt-4" dir="ltr">
+                <div class="text-center">
+                    <span id="cd-hours" class="font-cinzel text-lg sm:text-2xl font-bold text-[#f3e5ab] block leading-none">00</span>
+                    <span class="font-montserrat text-[9px] sm:text-[10px] text-[#e6c97a]/70 uppercase tracking-widest">HRS</span>
+                </div>
+                <span class="text-[#d4af37]/60 text-lg font-light">:</span>
+                <div class="text-center">
+                    <span id="cd-mins" class="font-cinzel text-lg sm:text-2xl font-bold text-[#f3e5ab] block leading-none">00</span>
+                    <span class="font-montserrat text-[9px] sm:text-[10px] text-[#e6c97a]/70 uppercase tracking-widest">MIN</span>
+                </div>
+                <span class="text-[#d4af37]/60 text-lg font-light">:</span>
+                <div class="text-center">
+                    <span id="cd-secs" class="font-cinzel text-lg sm:text-2xl font-bold text-[#f3e5ab] block leading-none">00</span>
+                    <span class="font-montserrat text-[9px] sm:text-[10px] text-[#e6c97a]/70 uppercase tracking-widest">SEC</span>
+                </div>
+            </div>
+            <p id="countdown-done" class="hidden font-montserrat text-xs sm:text-sm text-[#f3e5ab] mt-4 tracking-widest animate-pulse" dir="ltr">
+                ✨ HAPPY NEW YEAR 2027! ✨
+            </p>
+        </div>
+
+        <!-- Password Card -->
+        <div id="password-card" class="glass-card rounded-2xl p-6 sm:p-8 w-full max-w-sm text-center">
+            <div class="mb-4">
+                <svg class="w-7 h-7 mx-auto text-[#d4af37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+            </div>
+            <label for="secretInput" class="block text-sm font-semibold text-[#f3e5ab] mb-3 tracking-wide">
+                قولي الباسورد
+            </label>
+            <input 
+                type="password" 
+                id="secretInput" 
+                placeholder="9/3 or 09/03" 
+                dir="ltr"
+                class="gold-input w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest mb-2"
+                autocomplete="off"
+            >
+            <p class="text-xs text-[#e6c97a]/80 mb-4">
+                أول يوم اتكلمنا فيه ✨
+            </p>
+            <p id="error-msg" class="text-xs text-red-300 mb-3 h-4 opacity-0 transition-opacity duration-300">
+                لا لا ركزي يا جيسي.. افتكري أول يوم!
+            </p>
+            <button id="unlockBtn" class="gold-btn w-full rounded-xl py-3 text-sm tracking-wide">
+                افتحي قلبي 🤍
+            </button>
+        </div>
+    </div>
+
+    <!-- STAGE 03: The Cinematic Reveal -->
+    <div id="stage-reveal" class="stage text-center">
+        <div class="mb-6 pulse-heart">
+            <svg class="w-14 h-14 sm:w-20 sm:h-20 mx-auto text-[#d4af37]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+        <h2 id="reveal-line-1" class="font-cinzel text-2xl sm:text-5xl font-bold shimmer-text tracking-widest min-h-[3.5rem]" dir="ltr"></h2>
+        <p id="reveal-line-2" class="font-script text-4xl sm:text-6xl text-[#f3e5ab] mt-3 opacity-0 transition-opacity duration-1000" dir="ltr">
+            Happy New Year, Jessi
+        </p>
+        <button id="toLetterBtn" class="gold-btn rounded-full px-8 py-3 mt-10 text-sm opacity-0 pointer-events-none transition-all duration-1000">
+            في رسالة مستنياكي 💌
+        </button>
+    </div>
+
+    <!-- STAGE 04: The Envelope & Letter -->
+    <div id="stage-letter" class="stage">
+        <!-- Envelope View -->
+        <div id="envelope-section" class="flex flex-col items-center transition-all duration-700">
+            <p class="text-sm sm:text-base text-[#f3e5ab] mb-8 animate-pulse tracking-wide">
+                دوسي على الظرف عشان تفتحي الرسالة ✨
+            </p>
+            <div id="envelope" class="envelope-wrapper">
+                <div class="envelope">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-pocket"></div>
+                    <div class="wax-seal">
+                        <svg class="w-5 h-5 text-[#4d0d1a]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Letter Paper View -->
+        <div id="letter-paper" class="letter-paper rounded-xl p-6 sm:p-10 absolute">
+            <div class="border border-[#d4af37]/40 rounded-lg p-5 sm:p-7 relative">
+                <h3 id="letter-greeting" class="text-xl sm:text-2xl font-bold text-[#75152a] text-center mb-5 min-h-[2rem]"></h3>
+                <p id="letter-body" class="text-sm sm:text-base leading-loose text-[#3b0a15] whitespace-pre-line font-medium min-h-[12rem]"></p>
+                <div id="letter-signature" class="mt-8 text-left opacity-0 transition-opacity duration-1000" dir="ltr">
+                    <p class="font-script text-3xl sm:text-4xl text-[#75152a]">With love, Tony ❤️</p>
+                </div>
+            </div>
+            <div class="mt-6 text-center opacity-0 transition-opacity duration-1000 flex justify-center gap-4" id="replay-wrapper">
+                <button id="toFinalBtn" class="gold-btn rounded-full px-6 py-2 text-xs sm:text-sm">
+                    المفاجأة الأخيرة ✨
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 05: The Final Cinematic Ending -->
+    <div id="stage-final" class="stage text-center">
+        <div class="mb-5 pulse-heart">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-[#d4af37]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+        <p class="font-montserrat text-sm sm:text-lg text-[#f3e5ab]/90 max-w-md leading-relaxed mb-6 px-4" dir="ltr">
+            "Here's to our third year, and all the little moments still waiting for us."
+        </p>
+        <h2 class="font-cinzel text-2xl sm:text-4xl font-bold shimmer-text tracking-widest mb-3" dir="ltr">
+            2027 — OUR NEXT CHAPTER
+        </h2>
+        <p class="font-script text-4xl sm:text-5xl text-[#fdfbf7] mt-2" dir="ltr">
+            TONY ❤️ JESSI
+        </p>
+        <button onclick="location.reload()" class="mt-12 text-xs text-[#e6c97a]/70 hover:text-[#f3e5ab] underline tracking-wider transition-colors">
+            إعادة اللحظة من الأول
+        </button>
+    </div>
+
+    <script>
+        /**
+         * =================================================================
+         * إعدادات الباسورد (9/3 و 09/03)
+         * =================================================================
+         */
+        const VALID_PASSWORDS = [
+            "9/3",
+            "09/03"
+        ];
+
+        // =================================================================
+        // 1. Stars, Snow & Fireworks Canvases
+        // =================================================================
+        const starsCanvas = document.getElementById('starsCanvas');
+        const starsCtx = starsCanvas.getContext('2d');
+        const snowCanvas = document.getElementById('snowCanvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        const fwCanvas = document.getElementById('fireworksCanvas');
+        const fwCtx = fwCanvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        function resizeCanvases() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            starsCanvas.width = snowCanvas.width = fwCanvas.width = width;
+            starsCanvas.height = snowCanvas.height = fwCanvas.height = height;
+        }
+        resizeCanvases();
+        window.addEventListener('resize', resizeCanvases);
+
+        // Twinkling Stars
+        const stars = Array.from({ length: width < 640 ? 70 : 120 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.6 + 0.4,
+            alpha: Math.random(),
+            speed: Math.random() * 0.015 + 0.005,
+            dir: Math.random() > 0.5 ? 1 : -1
+        }));
+
+        function drawStars() {
+            starsCtx.clearRect(0, 0, width, height);
+            for (const s of stars) {
+                s.alpha += s.speed * s.dir;
+                if (s.alpha >= 1) { s.alpha = 1; s.dir = -1; }
+                if (s.alpha <= 0.15) { s.alpha = 0.15; s.dir = 1; }
+                starsCtx.beginPath();
+                starsCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                starsCtx.fillStyle = `rgba(243, 229, 171, ${s.alpha})`;
+                starsCtx.fill();
+            }
+        }
+
+        // Gentle Snow
+        const snowflakes = Array.from({ length: width < 640 ? 40 : 80 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.2 + 0.8,
+            speedY: Math.random() * 0.9 + 0.3,
+            speedX: Math.random() * 0.4 - 0.2,
+            opacity: Math.random() * 0.5 + 0.2
+        }));
+
+        function drawSnow() {
+            snowCtx.clearRect(0, 0, width, height);
+            for (const f of snowflakes) {
+                f.y += f.speedY;
+                f.x += f.speedX + Math.sin(f.y * 0.01) * 0.2;
+                if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+                if (f.x > width) f.x = 0;
+                if (f.x < 0) f.x = width;
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+                snowCtx.fill();
+            }
+        }
+
+        // Golden Fireworks
+        let fireworksActive = false;
+        const particles = [];
+        const fwColors = ['#f3e5ab', '#d4af37', '#ffffff', '#ffccd5', '#ffd700'];
+
+        function createFirework(x, y) {
+            const count = 42;
+            const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                const speed = Math.random() * 4 + 1.5;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.01,
+                    color,
+                    size: Math.random() * 2.2 + 1
+                });
+            }
+        }
+
+        function drawFireworks() {
+            fwCtx.clearRect(0, 0, width, height);
+            if (fireworksActive && Math.random() < 0.03) {
+                createFirework(width * (0.15 + Math.random() * 0.7), height * (0.15 + Math.random() * 0.45));
+            }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04; // gravity
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fwCtx.fillStyle = p.color;
+                fwCtx.globalAlpha = p.alpha;
+                fwCtx.fill();
+            }
+            fwCtx.globalAlpha = 1;
+        }
+
+        function animateCanvases() {
+            drawStars();
+            drawSnow();
+            drawFireworks();
+            requestAnimationFrame(animateCanvases);
+        }
+        animateCanvases();
+
+        // =================================================================
+        // 2.5 YouTube Background Music (ID: 7GrneQrzB6U)
+        // =================================================================
+        const musicToggle = document.getElementById('musicToggle');
+        const musicIconOff = document.getElementById('musicIconOff');
+        const musicIconOn = document.getElementById('musicIconOn');
+        let isMusicPlaying = false;
+        let ytPlayer = null;
+        let ytReady = false;
+
+        // Load YouTube IFrame API dynamically
+        const ytTag = document.createElement('script');
+        ytTag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(ytTag);
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytPlayer = new YT.Player('yt-player', {
+                height: '1',
+                width: '1',
+                videoId: '7GrneQrzB6U',
+                playerVars: {
+                    autoplay: 0,
+                    loop: 1,
+                    playlist: '7GrneQrzB6U',
+                    controls: 0,
+                    playsinline: 1
+                },
+                events: {
+                    onReady: function () {
+                        ytReady = true;
+                        ytPlayer.setVolume(80);
+                    }
+                }
+            });
+        };
+
+        function toggleMusic() {
+            if (!ytReady || !ytPlayer) return;
+            if (!isMusicPlaying) {
+                ytPlayer.playVideo();
+                isMusicPlaying = true;
+                musicToggle.classList.add('playing');
+                musicIconOff.classList.add('hidden');
+                musicIconOn.classList.remove('hidden');
+            } else {
+                ytPlayer.pauseVideo();
+                isMusicPlaying = false;
+                musicToggle.classList.remove('playing');
+                musicIconOff.classList.remove('hidden');
+                musicIconOn.classList.add('hidden');
+            }
+        }
+        musicToggle.addEventListener('click', toggleMusic);
+
+        // =================================================================
+        // 3. Stage Transitions & Password Logic
+        // =================================================================
+        const secretInput = document.getElementById('secretInput');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const errorMsg = document.getElementById('error-msg');
+        const passwordCard = document.getElementById('password-card');
+
+        const stageEntrance = document.getElementById('stage-entrance');
+        const stageReveal = document.getElementById('stage-reveal');
+        const stageLetter = document.getElementById('stage-letter');
+        const stageFinal = document.getElementById('stage-final');
+
+        function switchStage(fromEl, toEl) {
+            fromEl.classList.remove('active');
+            setTimeout(() => {
+                toEl.classList.add('active');
+            }, 600);
+        }
+
+        function checkPassword() {
+            const val = secretInput.value.trim().toLowerCase();
+            if (VALID_PASSWORDS.includes(val)) {
+                errorMsg.style.opacity = '0';
+                // Launch immediate celebration burst
+                fireworksActive = true;
+                for (let i = 0; i < 4; i++) {
+                    setTimeout(() => {
+                        createFirework(
+                            window.innerWidth * (0.2 + i * 0.2),
+                            window.innerHeight * 0.35
+                        );
+                    }, i * 250);
+                }
+                // Transition to Stage 03
+                setTimeout(() => {
+                    switchStage(stageEntrance, stageReveal);
+                    startRevealSequence();
+                }, 900);
+            } else {
+                errorMsg.style.opacity = '1';
+                passwordCard.classList.remove('shake');
+                void passwordCard.offsetWidth; // trigger reflow
+                passwordCard.classList.add('shake');
+            }
+        }
+
+        unlockBtn.addEventListener('click', checkPassword);
+        secretInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        // =================================================================
+        // 4. Stage 03: Cinematic Typewriter Reveal
+        // =================================================================
+        function typeText(element, text, speed = 85, callback) {
+            let i = 0;
+            element.innerHTML = '';
+            element.classList.add('typing-cursor');
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    element.classList.remove('typing-cursor');
+                    if (callback) callback();
+                }
+            }
+            type();
+        }
+
+        function startRevealSequence() {
+            const line1 = document.getElementById('reveal-line-1');
+            const line2 = document.getElementById('reveal-line-2');
+            const toLetterBtn = document.getElementById('toLetterBtn');
+
+            setTimeout(() => {
+                typeText(line1, "TONY LOVE YOU JESSI", 90, () => {
+                    setTimeout(() => {
+                        line2.style.opacity = '1';
+                        // Keep fireworks light
+                        setTimeout(() => {
+                            toLetterBtn.style.opacity = '1';
+                            toLetterBtn.style.pointerEvents = 'auto';
+                        }, 1400);
+                    }, 500);
+                });
+            }, 800);
+        }
+
+        document.getElementById('toLetterBtn').addEventListener('click', () => {
+            fireworksActive = false; // calm down for reading the letter
+            switchStage(stageReveal, stageLetter);
+        });
+
+        // =================================================================
+        // 5. Stage 04: Envelope Open & Letter Typewriter
+        // =================================================================
+        const envelope = document.getElementById('envelope');
+        const envelopeSection = document.getElementById('envelope-section');
+        const letterPaper = document.getElementById('letter-paper');
+        let envelopeOpened = false;
+
+        envelope.addEventListener('click', () => {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+            envelope.classList.add('open');
+
+            setTimeout(() => {
+                envelopeSection.style.opacity = '0';
+                envelopeSection.style.transform = 'translateY(30px) scale(0.9)';
+                envelopeSection.style.pointerEvents = 'none';
+                
+                letterPaper.classList.add('show');
+                startLetterTyping();
+            }, 900);
+        });
+
+        function startLetterTyping() {
+            const greetingEl = document.getElementById('letter-greeting');
+            const bodyEl = document.getElementById('letter-body');
+            const sigEl = document.getElementById('letter-signature');
+            const replayEl = document.getElementById('replay-wrapper');
+
+            const greetingText = "جيسي،";
+            const bodyText = `السنة دي جريت بسرعة بينا، بس أحلى ما فيها إنك كنتي معايا.
+شكراً على كل حاجة كنتي فيها معايا، وشكراً على كل مرة قولتيلي إن كل حاجة هتعدي، وعدّت.
+3 سنين من الحكايات والذكريات، ولسه عندنا حكايات كتير مستنيانا.
+وعايز أقولك إني آسف على اللي حصل، ومش هيتكرر تاني.علشان حقيقي عمري م هشوف حد زيك ف ايه حاجه لان ببساطه مفيش حد يتقارن بيكي انتي احلي واحده ف عيني والله , أنا مقدّر زعلك، ومش عايز أكتفي بالكلام؛ عايز أكون أحسن وأثبتلك ده بتصرفاتي.
+كل سنة وإنتي معايا، ويا رب اللي جاي يكون أهدى وأجمل لينا.`;
+
+            typeText(greetingEl, greetingText, 120, () => {
+                setTimeout(() => {
+                    typeText(bodyEl, bodyText, 48, () => {
+                        setTimeout(() => {
+                            sigEl.style.opacity = '1';
+                            replayEl.style.opacity = '1';
+                        }, 600);
+                    });
+                }, 400);
+            });
+        }
+
+        // Transition to Stage 05 (Final Screen)
+        document.getElementById('toFinalBtn').addEventListener('click', () => {
+            fireworksActive = true; // Gentle fireworks for the ending
+            switchStage(stageLetter, stageFinal);
+        });
+
+        // =================================================================
+        // 6. Interactive Touch / Mouse Trail (Golden Stars & Hearts)
+        // =================================================================
+        let lastTrailTime = 0;
+        function spawnTrailParticle(x, y) {
+            const now = Date.now();
+            if (now - lastTrailTime < 45) return; // Smooth throttling
+            lastTrailTime = now;
+
+            const symbols = ['✦', '✨', '♥', '·'];
+            const colors = ['#f3e5ab', '#d4af37', '#ff8fa3', '#ffffff'];
+
+            const el = document.createElement('span');
+            el.className = 'trail-particle';
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.color = colors[Math.floor(Math.random() * colors.length)];
+            el.style.fontSize = `${Math.random() * 10 + 10}px`;
+            el.style.textShadow = '0 0 8px rgba(212, 175, 55, 0.8)';
+
+            document.body.appendChild(el);
+            setTimeout(() => {
+                el.remove();
+            }, 900);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            spawnTrailParticle(e.clientX, e.clientY);
+        });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches.length > 0) {
+                spawnTrailParticle(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // =================================================================
+        // 7. New Year 2027 Countdown Timer
+        // =================================================================
+        const cdContainer = document.getElementById('countdown-container');
+        const cdDone = document.getElementById('countdown-done');
+        const cdHours = document.getElementById('cd-hours');
+        const cdMins = document.getElementById('cd-mins');
+        const cdSecs = document.getElementById('cd-secs');
+        const targetNewYear = new Date('2027-01-01T00:00:00').getTime();
+        let celebratedMidnight = false;
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const diff = targetNewYear - now;
+
+            if (diff <= 0) {
+                cdContainer.classList.add('hidden');
+                cdDone.classList.remove('hidden');
+                if (!celebratedMidnight) {
+                    celebratedMidnight = true;
+                    fireworksActive = true;
+                    for (let i = 0; i < 6; i++) {
+                        setTimeout(() => {
+                            createFirework(
+                                window.innerWidth * (0.15 + Math.random() * 0.7),
+                                window.innerHeight * (0.15 + Math.random() * 0.4)
+                            );
+                        }, i * 300);
+                    }
+                }
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            cdHours.textContent = String(hours).padStart(2, '0');
+            cdMins.textContent = String(mins).padStart(2, '0');
+            cdSecs.textContent = String(secs).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
